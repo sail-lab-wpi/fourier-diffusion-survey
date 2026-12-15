@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fourier Analysis of Diffusion Models — Survey and Interactive Companion</title>
+  <meta name="description" content="A measure-theoretic survey of Fourier analysis in diffusion models, with interactive spectral explorers, a literature taxonomy, and reproducible examples. Statistical Artificial Intelligence Lab (SAIL), WPI.">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Fourier Analysis of Diffusion Models: A Survey">
+  <meta property="og:description" content="What the frequency domain does, and does not, explain about how diffusion models corrupt, estimate, and generate signals.">
+  <meta property="og:image" content="assets/figures/fig3.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Decorative background: formulas from the survey drifting behind the page -->
+  <div class="atmosphere" aria-hidden="true">
+    <div class="formula-field">
+      <span style="--x:6%;--y:9%;--d:0s">X<sub>t</sub> = α<sub>t</sub>X<sub>0</sub> + σ<sub>t</sub>ε</span>
+      <span style="--x:68%;--y:6%;--d:-9s">C<sub>t</sub> = α<sub>t</sub>²C + σ<sub>t</sub>²Q</span>
+      <span style="--x:30%;--y:15%;--d:-4s">ρ<sub>j</sub>(t) = ℓ<sub>t</sub> c<sub>j</sub> / q<sub>j</sub></span>
+      <span style="--x:78%;--y:21%;--d:-14s">h<sub>j</sub> = ρ<sub>j</sub> / (1 + ρ<sub>j</sub>)</span>
+      <span style="--x:4%;--y:27%;--d:-6s">V<sub>j</sub> / c<sub>j</sub> = 1 / (1 + ρ<sub>j</sub>)</span>
+      <span style="--x:55%;--y:31%;--d:-11s">I(X;Y) = ½ Σ log(1 + ρ<sub>j</sub>)</span>
+      <span style="--x:12%;--y:43%;--d:-2s">m(y) = (y + σ²Q∇log p(y)) / α</span>
+      <span style="--x:72%;--y:46%;--d:-16s">∂m<sub>i</sub>/∂y<sub>j</sub> = (α/σ²) V<sub>ij</sub>(y)</span>
+      <span style="--x:38%;--y:54%;--d:-8s">Cov(X<sub>0</sub>) = Cov(E[X<sub>0</sub>|X<sub>t</sub>]) + E Cov(X<sub>0</sub>|X<sub>t</sub>)</span>
+      <span style="--x:5%;--y:63%;--d:-12s">R(h) = ∫ e<sup>iωh</sup> S(dω)</span>
+      <span style="--x:70%;--y:66%;--d:-3s">Σ (d<sub>j</sub>/c<sub>j</sub> − 1)² &lt; ∞</span>
+      <span style="--x:24%;--y:74%;--d:-15s">‖f‖² = Σ |f̂(k)|²</span>
+      <span style="--x:60%;--y:80%;--d:-7s">x<sub>s,j</sub> = √(v<sub>j</sub>(s)/v<sub>j</sub>(t)) x<sub>t,j</sub></span>
+      <span style="--x:8%;--y:86%;--d:-10s">E[UX | Y] = U E[X | Y]</span>
+      <span style="--x:44%;--y:92%;--d:-5s">U<sub>#</sub>μ(A) = μ(U<sup>−1</sup>A)</span>
+      <span style="--x:80%;--y:93%;--d:-13s">tr C = E‖X − m‖²</span>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <a class="site-name" href="#top" aria-label="Statistical Artificial Intelligence Lab — back to top">
+      <img src="assets/sail-lockup.svg" alt="SAIL — Statistical Artificial Intelligence Lab" width="164" height="34">
+    </a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><span></span><span></span><span></span></button>
+    <nav id="site-nav" aria-label="Sections">
+      <a href="#paper">Paper</a>
+      <a href="#explore">Explore</a>
+      <a href="#claims">Claims</a>
+      <a href="#literature">Literature</a>
+      <a href="#figures">Figures</a>
+      <a href="#abstract">Abstract</a>
+      <a href="#bibtex">BibTeX</a>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <!-- ============================== HERO ============================== -->
+    <section id="top" class="hero" aria-labelledby="hero-title">
+      <canvas id="hero-wave" class="hero-wave" aria-hidden="true"></canvas>
+      <img class="hero-logo" src="assets/sail-lockup.svg" alt="SAIL — Statistical Artificial Intelligence Lab" width="492" height="102">
+      <h1 id="hero-title">
+        <svg class="h1-glyph" viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="11" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M9 24c3.2-13 6.4-13 9.6 0s6.4 13 9.6 0 6.4-13 9.6 0" fill="none" stroke="#AC2B37" stroke-width="2.8" stroke-linecap="round"/></svg>
+        <span>Fourier Analysis of Diffusion Models</span>
+        <svg class="h1-glyph" viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="11" fill="none" stroke="currentColor" stroke-width="2.4"/><g fill="#AC2B37"><rect x="10" y="22" width="3.4" height="16" rx="1.2"/><rect x="16" y="14" width="3.4" height="24" rx="1.2"/><rect x="22" y="18" width="3.4" height="20" rx="1.2"/></g><g fill="#A9B0B7"><rect x="28" y="27" width="3.4" height="11" rx="1.2"/><rect x="34" y="31" width="3.4" height="7" rx="1.2"/></g></svg>
+      </h1>
+      <p class="hero-subtitle">A measure-theoretic survey of what the frequency domain does, and does not, explain about how diffusion models corrupt, estimate, and generate signals.</p>
+      <p class="correspondence">(Correspondence to: <a href="mailto:bmoraffah@wpi.edu">Bahman Moraffah</a>)</p>
+    </section>
+
+    <!-- ============================== NEWS ============================== -->
+    <section id="news" class="news-section" aria-labelledby="news-title">
+      <h2 id="news-title">News</h2>
+      <div class="news-feed">
+        <ul class="news-list">
+          <!-- Add new items at the top of this list. -->
+          <li><time datetime="2026-11">Nov 2026:</time> <cite>Fourier Analysis of Diffusion Models: A Survey</cite> is released as a SAIL preprint (v1), together with this interactive companion.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============================== PAPER ============================== -->
+    <section id="paper" class="paper-hero" aria-labelledby="paper-title">
+      <p class="eyebrow"><strong>The survey paper</strong></p>
+      <h2 id="paper-title">
+        <a class="paper-title-link" href="assets/Fourier_Analysis_of_Diffusion_Models_Survey.pdf">
+          <span class="title-lead">Fourier Analysis of Diffusion Models:</span>
+          <span class="title-subtitle">A Survey</span>
+        </a>
+      </h2>
+      <p class="authors"><a href="https://bmoraffa.github.io">Bahman Moraffah</a></p>
+      <p class="affiliation">Statistical Artificial Intelligence Lab · Department of Computer Science · Worcester Polytechnic Institute</p>
+      <div class="paper-links">
+        <a class="resource-link" href="assets/Fourier_Analysis_of_Diffusion_Models_Survey.pdf">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.8V8h4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><text x="12" y="17.5" font-size="6.2" font-weight="700" text-anchor="middle" fill="currentColor" font-family="Arial, sans-serif">PDF</text></svg>
+          Paper
+        </a>
+        <a class="resource-link" href="#explore">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c2.5-9 5-9 7.5 0s5 9 7.5 0 2.5-4.5 5-4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+          Interactive
+        </a>
+        <a class="resource-link" href="#bibtex">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7c-3 1-4.500 3.500-4.500 6.500V17h5v-5H7c0-1.800.8-3 2.500-3.600zm9.500 0c-3 1-4.500 3.500-4.500 6.500V17h5v-5h-2.500c0-1.800.8-3 2.500-3.600z" fill="currentColor"/></svg>
+          Cite
+        </a>
+        <!-- When the paper is on arXiv or the code is public, uncomment and fill in:
+        <a class="resource-link" href="https://arxiv.org/abs/XXXX.XXXXX">arXiv</a>
+        <a class="resource-link" href="https://github.com/ORG/REPO">Code</a>
+        -->
+      </div>
+      <ul class="paper-facts" aria-label="At a glance">
+        <li><strong>35</strong> pages</li>
+        <li><strong>12</strong> sections</li>
+        <li><strong>9</strong> figures</li>
+        <li><strong>2</strong> analytical comparisons beyond the Gaussian case</li>
+        <li><strong>7</strong> reproducible examples</li>
+      </ul>
+    </section>
+
+    <!-- ============================== EXPLORE ============================== -->
+    <section id="explore" class="band" aria-labelledby="explore-title">
+      <div class="carousel-heading">
+        <div>
+          <p class="kicker">01 / Spectral atlas</p>
+          <h2 id="explore-title">Explore the survey</h2>
+          <p class="section-description">Follow the map of the argument, then move the sliders: every curve below is computed in your browser from the survey's closed-form Gaussian identities.</p>
+        </div>
+        <div class="carousel-controls" role="tablist" aria-label="Views">
+          <button id="carousel-prev" class="carousel-arrow" aria-label="Previous view">←</button>
+          <button class="carousel-choice is-active" role="tab" aria-selected="true" aria-controls="panel-map" data-panel="panel-map">Survey map</button>
+          <button class="carousel-choice" role="tab" aria-selected="false" aria-controls="panel-order" data-panel="panel-order">Spectral ordering</button>
+          <button class="carousel-choice" role="tab" aria-selected="false" aria-controls="panel-recon" data-panel="panel-recon">Mean vs. draw</button>
+          <button id="carousel-next" class="carousel-arrow" aria-label="Next view">→</button>
+          <span id="carousel-status" class="carousel-status">1 / 3</span>
+        </div>
+      </div>
+
+      <!-- ---------- Panel 1: survey map ---------- -->
+      <div id="panel-map" class="carousel-panel is-active" role="tabpanel">
+        <div class="map-layout">
+          <svg class="survey-map" viewBox="0 0 560 520" role="group" aria-label="Dependencies between the parts of the survey">
+            <defs><marker id="arrow" viewBox="0 0 10 10" refX="8.500" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#9AA3AA"/></marker></defs>
+            <g class="map-edges" fill="none" stroke="#9AA3AA" stroke-width="1.600" marker-end="url(#arrow)">
+              <path d="M280 76v32"/>
+              <path d="M250 176v20H150v22"/>
+              <path d="M310 176v20h100v22"/>
+              <path d="M150 286v42"/>
+              <path d="M410 286v42"/>
+              <path d="M150 396v20h100v22"/>
+              <path d="M410 396v20H310v22"/>
+            </g>
+            <g class="map-node is-active" data-node="n1" tabindex="0" role="button" aria-label="Probability laws and Fourier geometry, sections 2 to 3"><rect x="130" y="10" width="300" height="66" rx="12"/><text x="280" y="38">Probability laws &amp; Fourier geometry</text><text class="sec" x="280" y="59">Sections 2–3</text></g>
+            <g class="map-node" data-node="n2" tabindex="0" role="button" aria-label="Forward Gaussian channels, section 4"><rect x="130" y="110" width="300" height="66" rx="12"/><text x="280" y="138">Forward Gaussian channels</text><text class="sec" x="280" y="159">Section 4</text></g>
+            <g class="map-node" data-node="n3" tabindex="0" role="button" aria-label="Conditional estimation, section 5"><rect x="30" y="220" width="240" height="66" rx="12"/><text x="150" y="248">Conditional estimation</text><text class="sec" x="150" y="269">Section 5</text></g>
+            <g class="map-node" data-node="n4" tabindex="0" role="button" aria-label="Reverse sampling and transport, section 6"><rect x="290" y="220" width="240" height="66" rx="12"/><text x="410" y="248">Reverse sampling &amp; transport</text><text class="sec" x="410" y="269">Section 6</text></g>
+            <g class="map-node" data-node="n5" tabindex="0" role="button" aria-label="Infinite-dimensional laws, section 7"><rect x="30" y="330" width="240" height="66" rx="12"/><text x="150" y="358">Infinite-dimensional laws</text><text class="sec" x="150" y="379">Section 7</text></g>
+            <g class="map-node" data-node="n6" tabindex="0" role="button" aria-label="Non-Gaussian laws, section 8"><rect x="290" y="330" width="240" height="66" rx="12"/><text x="410" y="358">Non-Gaussian laws</text><text class="sec" x="410" y="379">Section 8</text></g>
+            <g class="map-node" data-node="n7" tabindex="0" role="button" aria-label="Methods, reproducible examples and research questions, sections 9 to 11"><rect x="110" y="440" width="340" height="66" rx="12"/><text x="280" y="468">Methods, examples &amp; research questions</text><text class="sec" x="280" y="489">Sections 9–11</text></g>
+          </svg>
+
+          <div class="map-details" aria-live="polite">
+            <article class="map-detail is-active" data-node="n1">
+              <p class="detail-kicker">Sections 2–3 · Foundations</p>
+              <h3>A change of coordinates is not an assumption about the data</h3>
+              <p>The Fourier transform is a unitary map. It preserves norms and information, and it carries a probability law to its pushforward. Whether the transformed law is any simpler is a separate question about the data.</p>
+              <div class="eq">\[ X\sim\mathcal N(m,C)\ \Longrightarrow\ UX\sim\mathcal N(Um,\;UCU^{*}) \]</div>
+              <ul>
+                <li>Three state spaces are kept apart: a grid \(\mathbb R^n\), a function space \(L^2(\mathbb T^d)\), and generalized fields in \(H^{-r}\).</li>
+                <li>Stationarity diagonalizes second moments on a periodic domain; only Gaussianity turns that into independence.</li>
+                <li>On the real line the spectral object is a measure, by Bochner's theorem, and need not have a density.</li>
+              </ul>
+            </article>
+            <article class="map-detail" data-node="n2">
+              <p class="detail-kicker">Section 4 · Corruption</p>
+              <h3>Standard noising attenuates every mode equally</h3>
+              <p>Variance-preserving diffusion scales the whole signal by \(\alpha_t\) and adds independent noise. Frequency selectivity comes from the competition between two spectra, with no blur applied to the image itself.</p>
+              <div class="eq">\[ X_t \overset{d}{=} \alpha_t X_0+\sigma_t\epsilon,\qquad \rho_j(t)=\frac{\alpha_t^2}{\sigma_t^2}\cdot\frac{c_j}{q_j} \]</div>
+              <ul>
+                <li>The schedule \(\ell_t=\alpha_t^2/\sigma_t^2\) shifts all modes together; only \(c_j/q_j\) orders them.</li>
+                <li>Conditional independence given the clean signal implies neither marginal nor posterior independence.</li>
+                <li>The Laplacian in the Fokker–Planck equation smooths a density over data vectors, which is different from blurring pixels.</li>
+              </ul>
+            </article>
+            <article class="map-detail" data-node="n3">
+              <p class="detail-kicker">Section 5 · Denoising</p>
+              <h3>Wiener shrinkage and what a mode still hides</h3>
+              <p>For a Gaussian prior in a common eigenbasis, conditioning reduces to scalar calculations. Each mode keeps a fraction of the observation and a fraction of its prior uncertainty.</p>
+              <div class="eq">\[ h_j=\frac{\rho_j}{1+\rho_j},\qquad \frac{V_j}{c_j}=\frac{1}{1+\rho_j},\qquad I(X;Y)=\tfrac12\sum_j\log(1+\rho_j) \]</div>
+              <ul>
+                <li>The ordering of recoverability is the ordering of \(c_j/q_j\) (Proposition 5.1).</li>
+                <li>Tweedie's identity links the posterior mean to the score for any finite-second-moment prior.</li>
+                <li>Try it in the <a href="#explore" data-goto="panel-order">Spectral ordering</a> view.</li>
+              </ul>
+            </article>
+            <article class="map-detail" data-node="n4">
+              <p class="detail-kicker">Section 6 · Generation</p>
+              <h3>Estimating a signal is different from sampling a law</h3>
+              <p>Replacing each noisy draw by its posterior mean removes exactly the posterior variance, even with a perfect denoiser. A sampler has to put that variance back, through stochastic forcing or a different deterministic transport.</p>
+              <div class="eq">\[ \operatorname{Var}\big(m_{t,j}(X_t)\big)=c_j-V_j(t),\qquad x_{s,j}=\sqrt{\frac{v_j(s)}{v_j(t)}}\;x_{t,j} \]</div>
+              <ul>
+                <li>The probability-flow map preserves marginals and is distinct from the posterior-mean map.</li>
+                <li>Score error enters the reverse dynamics weighted by the diffusion covariance \(Q\).</li>
+                <li>See it in the <a href="#explore" data-goto="panel-recon">Mean vs. draw</a> view.</li>
+              </ul>
+            </article>
+            <article class="map-detail" data-node="n5">
+              <p class="detail-kicker">Section 7 · Function spaces</p>
+              <h3>Which finite-dimensional arguments survive the limit</h3>
+              <p>Identity-covariance noise is not a Gaussian measure on \(L^2\). Function-space diffusion needs trace-class noise, a weaker state space, or a smoothing drift, and the score needs a reference measure.</p>
+              <div class="eq">\[ \mathcal N(m,C)\sim\mathcal N(n,D)\iff \sum_j\Big(\frac{d_j}{c_j}-1\Big)^{2}&lt;\infty,\ \ \sum_j\frac{|\langle m-n,e_j\rangle|^{2}}{c_j}&lt;\infty \]</div>
+              <ul>
+                <li>Equivalence or singularity is a property of all coordinates at once; there is no per-frequency clock.</li>
+                <li>The conditional-expectation form of the score stays meaningful without a Lebesgue density.</li>
+              </ul>
+            </article>
+            <article class="map-detail" data-node="n6">
+              <p class="detail-kicker">Section 8 · Beyond Gaussian</p>
+              <h3>Posterior covariance governs cross-frequency coupling</h3>
+              <p>The Jacobian of the optimal denoiser is the posterior covariance. Its off-diagonal blocks record how one band informs another, which a power spectrum cannot show.</p>
+              <div class="eq">\[ \frac{\partial m_i}{\partial y_j}(y)=\frac{\alpha}{\sigma^{2}}\,V_{ij}(y),\qquad R(K_0)-R(K)\le\frac{\alpha^{2}\sigma^{4}\lVert A\rVert_{\mathrm{op}}}{m^{2}m_0^{2}}\,\lVert E\rVert_F^{2} \]</div>
+              <ul>
+                <li>For a mixture with covariance \(I\) and Gaussian marginals, joint denoising still lowers the error relative to coordinate-wise denoising.</li>
+                <li>The cost of a diagonal Gaussian approximation has an exact formula and a perturbation bound.</li>
+              </ul>
+            </article>
+            <article class="map-detail" data-node="n7">
+              <p class="detail-kicker">Sections 9–11 · Practice</p>
+              <h3>Methods organized by the object they change</h3>
+              <p>Schedules, multiscale models, blurring, input filtering, inverse problems, and latent or flow-matching models are sorted by whether they change the data representation, the noise covariance, the score, the sampler, or the training problem.</p>
+              <ul>
+                <li>Seven reproducible examples each vary one mathematical object and hold the others fixed.</li>
+                <li>Research questions are posed through measurable quantities: cross-band sensitivity, posterior uncertainty, path couplings.</li>
+                <li>Browse the <a href="#literature">literature table</a> and the <a href="#figures">figures</a>.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+        <p class="panel-caption">Dependencies in the survey (Figure 1). Conditional estimation and reverse sampling share the forward channel but answer different questions. Select a box to read what that part establishes.</p>
+      </div>
+
+      <!-- ---------- Panel 2: spectral ordering ---------- -->
+      <div id="panel-order" class="carousel-panel" role="tabpanel">
+        <div class="lab">
+          <div class="lab-controls">
+            <label class="ctl">
+              <span class="ctl-label"><span>Forward time <em>t</em></span> <output id="ord-t-out">0.030</output></span>
+              <input id="ord-t" type="range" min="0.005" max="1" step="0.005" value="0.03">
+              <span class="ctl-hint"><span>clean</span><span>noise</span></span>
+            </label>
+            <fieldset class="ctl seg" id="ord-signal">
+              <legend class="ctl-label">Signal spectrum \(c_k\)</legend>
+              <button type="button" data-v="low" class="is-on">Low-pass</button>
+              <button type="button" data-v="band">Band-pass</button>
+            </fieldset>
+            <fieldset class="ctl seg" id="ord-noise">
+              <legend class="ctl-label">Noise covariance \(q_k\)</legend>
+              <button type="button" data-v="white" class="is-on">White</button>
+              <button type="button" data-v="matched">Matched</button>
+              <button type="button" data-v="red">Red</button>
+            </fieldset>
+            <dl class="readouts">
+              <div><dt>\(\alpha_t^2\)</dt><dd id="ord-a2">–</dd></div>
+              <div><dt>\(\sigma_t^2\)</dt><dd id="ord-s2">–</dd></div>
+              <div><dt>Effective dimension</dt><dd id="ord-deff">–</dd></div>
+              <div><dt>Modes with \(\rho_k\ge 1\)</dt><dd id="ord-vis">–</dd></div>
+            </dl>
+          </div>
+          <div class="lab-plots two">
+            <figure><canvas id="ord-power" height="280"></canvas><figcaption><span class="key"><i class="sw solid c1"></i>attenuated signal \(\alpha_t^2c_k\)</span><span class="key"><i class="sw dashed c2"></i>noise floor \(\sigma_t^2q_k\)</span></figcaption></figure>
+            <figure><canvas id="ord-h" height="280"></canvas><figcaption><span class="key"><i class="sw solid c1"></i>variance explained \(h_k(t)\)</span><span class="key"><i class="sw dashed c3"></i>half-uncertainty level</span></figcaption></figure>
+          </div>
+        </div>
+        <p id="ord-note" class="lab-note"></p>
+        <p class="panel-caption">A live version of Figure 3. \(K=128\) independent Gaussian modes with constant \(\beta=5\). Low-pass: \(c_k=(1+(k/6)^2)^{-1}\); band-pass: \(c_k=0.05+e^{-(k-70)^2/200}\). White: \(q_k=1\); matched: \(q_k=c_k\); red: \(q_k=(1+(k/3)^2)^{-1}\). The Gaussian argument orders \(c_k/q_k\), so coarse-to-fine behaviour appears only when that ratio decreases with frequency.</p>
+      </div>
+
+      <!-- ---------- Panel 3: mean vs. draw ---------- -->
+      <div id="panel-recon" class="carousel-panel" role="tabpanel">
+        <div class="lab">
+          <div class="lab-controls">
+            <label class="ctl">
+              <span class="ctl-label"><span>Forward time <em>t</em></span> <output id="rec-t-out">0.08</output></span>
+              <input id="rec-t" type="range" min="0" max="1" step="0.002" value="0.523">
+              <span class="ctl-hint"><span>clean</span><span>noise</span></span>
+            </label>
+            <div class="ctl btn-row">
+              <button type="button" id="rec-signal" class="ghost-btn">New signal</button>
+              <button type="button" id="rec-noise" class="ghost-btn">New noise</button>
+              <button type="button" id="rec-draw" class="ghost-btn">New posterior draw</button>
+            </div>
+            <label class="ctl check"><input type="checkbox" id="rec-obs" checked> Show noisy observation \(y/\alpha_t\)</label>
+            <dl class="readouts">
+              <div><dt>Variance kept by the posterior mean</dt><dd id="rec-kept">–</dd></div>
+              <div><dt>Variance kept by a posterior draw</dt><dd>100%</dd></div>
+            </dl>
+            <div class="meter" aria-hidden="true"><div id="rec-meter"></div></div>
+            <p class="ctl-foot">The gap is \(\sum_j V_j(t)\): what a sampler must put back, even with an exact denoiser.</p>
+          </div>
+          <div class="lab-plots">
+            <figure><canvas id="rec-plot" height="360"></canvas><figcaption><span class="key"><i class="sw solid c0"></i>clean draw</span><span class="key"><i class="sw solid c1"></i>posterior mean</span><span class="key"><i class="sw solid c2"></i>posterior draw</span><span class="key"><i class="sw dots c4"></i>observation</span></figcaption></figure>
+          </div>
+        </div>
+        <p class="panel-caption">A live version of Figure 8. A periodic Gaussian signal on 256 points with covariance eigenvalues \(c_k=(1+(|k|/5)^2)^{-1}\) and white noise, \(\beta=5\). The slider reuses one noise realization at every \(t\), so it shows a family of denoising problems for one clean signal. It is not a forward or reverse diffusion path. Fine detail in the posterior draw has the right conditional law without matching the clean realization.</p>
+      </div>
+    </section>
+
+    <!-- ============================== CLAIMS ============================== -->
+    <section id="claims" class="band" aria-labelledby="claims-title">
+      <p class="kicker">02 / Five claims</p>
+      <h2 id="claims-title">What “frequency decoupling” can mean</h2>
+      <p class="section-description">Five different statements are often grouped under one phrase. Gaussian corruption supplies the first. Each of the others needs its own assumption.</p>
+      <ol class="claims">
+        <li><h3>Independent noise coordinates</h3><p class="need"><span>Holds when</span> the noise covariance is diagonal in the chosen orthonormal coordinates.</p><p class="else"><span>Otherwise</span> the corruption is correlated across modes.</p></li>
+        <li><h3>Diagonal data covariance</h3><p class="need"><span>Holds when</span> the law is translation invariant on a periodic domain.</p><p class="else"><span>Otherwise</span> off-diagonal second moments remain.</p></li>
+        <li><h3>Independent data coordinates</h3><p class="need"><span>Holds when</span> the law is Gaussian with diagonal covariance, or a product prior.</p><p class="else"><span>Otherwise</span> higher-order dependence survives a diagonal covariance.</p></li>
+        <li><h3>Coordinate-wise posterior</h3><p class="need"><span>Holds when</span> both prior and likelihood are products.</p><p class="else"><span>Otherwise</span> inference at one frequency uses the others.</p></li>
+        <li><h3>Linear posterior mean</h3><p class="need"><span>Holds when</span> clean and noisy variables are jointly Gaussian.</p><p class="else"><span>Otherwise</span> the optimal denoiser is nonlinear.</p></li>
+      </ol>
+
+      <details class="checklist">
+        <summary>A practical sequence for a spectral analysis <span>7 questions</span></summary>
+        <dl>
+          <div><dt>What is the state space?</dt><dd>Grid dimensions, boundary conditions, inner product, and any continuum interpretation.</dd></div>
+          <div><dt>What is the noise law?</dt><dd>Pixel variance, transform normalization, transformed covariance, and independence from the data.</dd></div>
+          <div><dt>What does the spectrum represent?</dt><dd>Ensemble covariance, single-signal power, noise power, or a measurement operator.</dd></div>
+          <div><dt>Does conditioning separate?</dt><dd>Gaussian or product assumptions; off-diagonal covariance and cross-band denoiser sensitivity.</dd></div>
+          <div><dt>What is being displayed?</dt><dd>Noisy state, posterior mean, posterior draw, reverse sample, or probability-flow state.</dd></div>
+          <div><dt>Which error is measured?</dt><dd>Estimation risk, score error, numerical error, terminal mismatch, or model fit.</dd></div>
+          <div><dt>What changes with resolution?</dt><dd>Fixed physical domain, noise scaling, covariance tail, and convergence norm.</dd></div>
+        </dl>
+      </details>
+    </section>
+
+    <!-- ============================== LITERATURE ============================== -->
+    <section id="literature" class="band" aria-labelledby="lit-title">
+      <p class="kicker">03 / Literature</p>
+      <h2 id="lit-title">Spectral diffusion methods, by the object they change</h2>
+      <p class="section-description">The survey's taxonomy: what each line of work analyzes or modifies, what it shows, and where its interpretation stops.</p>
+
+      <div class="lit-bar">
+        <label class="lit-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500" fill="none" stroke="currentColor" stroke-width="1.800"/><path d="m16 16 4.500 4.500" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>
+          <input id="lit-q" type="search" placeholder="Search authors, objects, results" aria-label="Search the literature table">
+        </label>
+        <div class="lit-tags" role="group" aria-label="Filter by object">
+          <button class="chip is-on" data-tag="all">All</button>
+          <button class="chip" data-tag="foundations">Foundations</button>
+          <button class="chip" data-tag="schedule">Schedules &amp; solvers</button>
+          <button class="chip" data-tag="multiscale">Multiscale</button>
+          <button class="chip" data-tag="corruption">Corruption geometry</button>
+          <button class="chip" data-tag="function">Function space</button>
+          <button class="chip" data-tag="sampling">Sampling analysis</button>
+          <button class="chip" data-tag="learning">Learning dynamics</button>
+          <button class="chip" data-tag="inverse">Inverse problems</button>
+        </div>
+        <p class="lit-count"><span id="lit-n">12</span> of 12 entries</p>
+      </div>
+
+      <div class="lit-list" id="lit-list">
+        <article class="lit-row" data-tags="foundations">
+          <header><h3>Ho et al. (2020); Song et al. (2021)</h3><p class="lit-links"><a href="https://arxiv.org/abs/2006.11239">DDPM</a><a href="https://arxiv.org/abs/2011.13456">Score SDE</a></p></header>
+          <p class="lit-object">Forward transitions and reverse scores</p>
+          <p class="lit-result">Gaussian corruption, denoising targets, the reverse SDE and the probability flow.</p>
+          <p class="lit-bound"><span>Boundary</span> General data scores can couple every frequency.</p>
+        </article>
+        <article class="lit-row" data-tags="schedule">
+          <header><h3>Kingma et al. (2021); Karras et al. (2022)</h3><p class="lit-links"><a href="https://arxiv.org/abs/2107.00630">VDM</a><a href="https://arxiv.org/abs/2206.00364">EDM</a></p></header>
+          <p class="lit-object">Noise parameterization, objective, and numerical solver</p>
+          <p class="lit-result">Separate the schedule, the loss weighting, and the sampling choices.</p>
+          <p class="lit-bound"><span>Boundary</span> Spectral optimality does not follow from a scalar SNR parameterization.</p>
+        </article>
+        <article class="lit-row" data-tags="multiscale">
+          <header><h3>Guth et al. (2022)</h3><p class="lit-links"><a href="https://arxiv.org/abs/2208.05003">arXiv</a></p></header>
+          <p class="lit-object">Wavelet conditional laws across scales</p>
+          <p class="lit-result">Multiscale factorization and improved conditioning of score-based sampling.</p>
+          <p class="lit-bound"><span>Boundary</span> A conditional factorization does not make wavelet coefficients independent.</p>
+        </article>
+        <article class="lit-row" data-tags="corruption">
+          <header><h3>Hoogeboom and Salimans (2022)</h3><p class="lit-links"><a href="https://arxiv.org/abs/2209.05557">arXiv</a></p></header>
+          <p class="lit-object">Forward blurring and noise geometry</p>
+          <p class="lit-result">Relates blurring to non-isotropic Gaussian diffusion.</p>
+          <p class="lit-bound"><span>Boundary</span> Spatial attenuation differs from standard variance-preserving noising.</p>
+        </article>
+        <article class="lit-row" data-tags="function">
+          <header><h3>Pidstrigach et al. (2024)</h3><p class="lit-links"><a href="https://jmlr.org/papers/v25/23-1271.html">JMLR</a></p></header>
+          <p class="lit-object">Laws and reverse dynamics on Hilbert spaces</p>
+          <p class="lit-result">Well-posed function-space formulations and dimension-independent bounds.</p>
+          <p class="lit-bound"><span>Boundary</span> The state space, noise covariance, and drift assumptions are essential.</p>
+        </article>
+        <article class="lit-row" data-tags="function">
+          <header><h3>Lim et al. (2023)</h3><p class="lit-links"><a href="https://arxiv.org/abs/2302.07400">arXiv</a></p></header>
+          <p class="lit-object">Function-valued scores and generative operators</p>
+          <p class="lit-result">Gaussian-process perturbations and operator-based denoising.</p>
+          <p class="lit-bound"><span>Boundary</span> Infinite-dimensional scores need an explicit construction.</p>
+        </article>
+        <article class="lit-row" data-tags="sampling schedule">
+          <header><h3>Benita et al. (2025)</h3><p class="lit-links"><a href="https://arxiv.org/abs/2502.00180">arXiv</a></p></header>
+          <p class="lit-object">Gaussian sampling transfer functions</p>
+          <p class="lit-result">Data-dependent spectral schedule design.</p>
+          <p class="lit-bound"><span>Boundary</span> A Gaussian covariance analysis is not a complete non-Gaussian law.</p>
+        </article>
+        <article class="lit-row" data-tags="learning">
+          <header><h3>Wang and Pehlevan (2025)</h3><p class="lit-links"><a href="https://arxiv.org/abs/2503.03206">arXiv</a></p></header>
+          <p class="lit-object">Denoiser learning dynamics</p>
+          <p class="lit-result">Covariance-dependent learning order in the analyzed model classes.</p>
+          <p class="lit-bound"><span>Boundary</span> Training time differs from diffusion time; architecture changes behaviour.</p>
+        </article>
+        <article class="lit-row" data-tags="sampling">
+          <header><h3>Sun et al. (2026)</h3><p class="lit-links"><a href="https://arxiv.org/abs/2601.13602">arXiv</a></p></header>
+          <p class="lit-object">Gaussian output discrepancy and discretization</p>
+          <p class="lit-result">Relates sampling design to covariance eigenvalues.</p>
+          <p class="lit-bound"><span>Boundary</span> Conclusions depend on the source model and the numerical scheme.</p>
+        </article>
+        <article class="lit-row" data-tags="corruption">
+          <header><h3>Fan et al. (2026)</h3><p class="lit-links"><a href="https://arxiv.org/abs/2606.15236">arXiv</a></p></header>
+          <p class="lit-object">Time-dependent frequency filtering at the input</p>
+          <p class="lit-result">Uses a spectral visibility boundary in pixel-space modeling.</p>
+          <p class="lit-bound"><span>Boundary</span> The benefit is regime-dependent; preprint evidence.</p>
+        </article>
+        <article class="lit-row" data-tags="inverse">
+          <header><h3>Kawar et al. (2022); Chung et al. (2023)</h3><p class="lit-links"><a href="https://arxiv.org/abs/2201.11793">DDRM</a><a href="https://arxiv.org/abs/2209.14687">DPS</a></p></header>
+          <p class="lit-object">Observation-conditioned generation</p>
+          <p class="lit-result">Linear spectral restoration and approximate posterior guidance.</p>
+          <p class="lit-bound"><span>Boundary</span> Measurement singular vectors need not be Fourier modes.</p>
+        </article>
+        <article class="lit-row" data-tags="inverse function">
+          <header><h3>Baker et al. (2026)</h3><p class="lit-links"><a href="https://arxiv.org/abs/2601.20756">arXiv</a></p></header>
+          <p class="lit-object">Function-space conditional generation</p>
+          <p class="lit-result">Infinite-dimensional guidance and supervised guidance training.</p>
+          <p class="lit-bound"><span>Boundary</span> Assumptions on the prior and the reference law remain necessary.</p>
+        </article>
+      </div>
+      <p id="lit-empty" class="lit-empty" hidden>No entries match. Clear the search or choose “All”.</p>
+    </section>
+
+    <!-- ============================== FIGURES ============================== -->
+    <section id="figures" class="band" aria-labelledby="fig-title">
+      <p class="kicker">04 / Figures</p>
+      <h2 id="fig-title">Reproducible spectral examples</h2>
+      <p class="section-description">Each example changes one stated mathematical object and holds the others fixed. Select a figure to enlarge it.</p>
+      <div class="gallery">
+        <figure class="shot wide"><button data-full="assets/figures/fig3.png"><img loading="lazy" src="assets/figures/fig3.png" width="1522" height="1180" alt="Four panels: attenuated signal power against a flat noise floor, a heat map of variance explained over frequency and time, half-uncertainty times for three signal and noise settings, and normalized posterior variance for three modes."></button><figcaption><strong>Figure 3.</strong> Spectral visibility in independent Gaussian coordinates. Changing the signal-to-noise ratio changes or removes the low-frequency ordering.</figcaption></figure>
+        <figure class="shot wide"><button data-full="assets/figures/fig8.png"><img loading="lazy" src="assets/figures/fig8.png" width="1527" height="1196" alt="Three rows of a periodic signal at decreasing noise levels, each showing the clean draw, the posterior mean, and a posterior draw."></button><figcaption><strong>Figure 8.</strong> Conditional reconstruction at three noise levels. The posterior draw keeps the uncertainty that the mean discards.</figcaption></figure>
+        <figure class="shot"><button data-full="assets/figures/fig2.png"><img loading="lazy" src="assets/figures/fig2.png" width="1526" height="537" alt="Two signals with aligned and randomized harmonic phases and a third panel showing their identical power spectra."></button><figcaption><strong>Figure 2.</strong> Identical Fourier power does not determine spatial structure.</figcaption></figure>
+        <figure class="shot"><button data-full="assets/figures/fig4.png"><img loading="lazy" src="assets/figures/fig4.png" width="1529" height="549" alt="Output variance of the posterior mean, exact ODE and reverse draw; Euler discretization error against step count; and the mode-dependent reverse drift coefficient."></button><figcaption><strong>Figure 4.</strong> Gaussian estimation, generation, and discretization are different calculations.</figcaption></figure>
+        <figure class="shot"><button data-full="assets/figures/fig5.png"><img loading="lazy" src="assets/figures/fig5.png" width="1527" height="590" alt="Expected norms of white noise against grid size under a Riemann-sum normalization, and two convergent function-space quantities."></button><figcaption><strong>Figure 5.</strong> Resolution changes the meaning of white-noise arrays.</figcaption></figure>
+        <figure class="shot"><button data-full="assets/figures/fig6.png"><img loading="lazy" src="assets/figures/fig6.png" width="1527" height="545" alt="Scatter of a two-component Gaussian mixture with identity covariance, the difference between joint and scalar estimates, and the reduction in squared error against attenuation."></button><figcaption><strong>Figure 6.</strong> A non-Gaussian law with covariance \(I\) and Gaussian marginals: joint conditioning still changes the estimate.</figcaption></figure>
+        <figure class="shot"><button data-full="assets/figures/fig7.png"><img loading="lazy" src="assets/figures/fig7.png" width="1525" height="501" alt="A two-by-two covariance, the exact posterior gain matrix, and the excess risk of ignoring cross-mode covariance with its upper bound."></button><figcaption><strong>Figure 7.</strong> The cost of a diagonal Gaussian approximation, with its exact value and bound.</figcaption></figure>
+        <figure class="shot"><button data-full="assets/figures/fig9.png"><img loading="lazy" src="assets/figures/fig9.png" width="1528" height="431" alt="A two-dimensional clean field, its posterior mean, a posterior draw, and the anisotropic prior power spectrum."></button><figcaption><strong>Figure 9.</strong> A two-dimensional stationary Gaussian field with an anisotropic spectrum.</figcaption></figure>
+      </div>
+
+      <div class="verify">
+        <h3>Monte Carlo verification <span>Table 6</span></h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Quantity</th><th>Analytic</th><th>Estimate</th><th>Std. error</th></tr></thead>
+            <tbody>
+              <tr><td>Gaussian denoising MSE per coordinate</td><td>0.169742</td><td>0.169726</td><td>0.000191</td></tr>
+              <tr><td>Gaussian marginal interval coverage</td><td>0.950000</td><td>0.950015</td><td>0.000129</td></tr>
+              <tr><td>Excess risk from diagonal covariance</td><td>0.066817</td><td>0.067131</td><td>0.000606</td></tr>
+              <tr><td>Risk reduction from joint mixture denoising</td><td>—</td><td>0.064758</td><td>0.000870</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">MSE and coverage use 120,000 trials; the covariance and mixture comparisons use 200,000 paired trials. Standard errors quantify simulation uncertainty under the specified synthetic laws.</p>
+      </div>
+    </section>
+
+    <!-- ============================== ABSTRACT ============================== -->
+    <section id="abstract" class="band narrow" aria-labelledby="abstract-title">
+      <p class="kicker">05</p>
+      <h2 id="abstract-title">Abstract</h2>
+      <p class="abstract-text">Fourier analysis separates structure by scale through a change of coordinates, and this makes it useful for understanding how diffusion models corrupt, estimate, and generate signals. The statistical interpretation depends on which probability law is being transformed. Independent Gaussian corruption does not generally imply independent Fourier coefficients, and a frequency-wise posterior mean does not describe an entire reverse sampling trajectory. This survey develops the distinction from measure-theoretic foundations. We start with probability laws on function spaces, spectral measures, and Gaussian covariance operators, then derive finite-dimensional diffusion identities and identify the conditions under which they extend to infinite dimensions. In the stationary Gaussian case, posterior uncertainty, information, and reverse dynamics admit explicit spectral expressions. These expressions explain coarse-to-fine denoising through the ratio of signal and noise spectra, with colored noise and nonmonotone spectra changing the ordering. Beyond that case, we connect cross-frequency reconstruction to conditional covariance and quantify the error of a diagonal Gaussian approximation. We organize the literature on spectral diffusion, multiscale modeling, noise schedules, and function-space generation by the assumptions that support their conclusions. Reproducible Gaussian and non-Gaussian examples distinguish denoising from sampling, show how covariance coupling changes the dynamics, and examine how noise normalization affects continuum interpretations. They also help determine when spectral explanations of diffusion models are valid and when they fail.</p>
+      <p class="keywords"><strong>Keywords</strong> diffusion models · Fourier analysis · Gaussian measures · conditional inference · spectral structure · function spaces</p>
+    </section>
+
+    <!-- ============================== BIBTEX ============================== -->
+    <section id="bibtex" class="band narrow" aria-labelledby="bibtex-title">
+      <p class="kicker">06</p>
+      <div class="bibtex-head">
+        <h2 id="bibtex-title">BibTeX</h2>
+        <button id="copy-bib" class="ghost-btn" type="button">Copy citation</button>
+      </div>
+      <pre id="bib"><code>@misc{moraffah2026fourier,
+  title        = {Fourier Analysis of Diffusion Models: A Survey},
+  author       = {Moraffah, Bahman},
+  year         = {2026},
+  month        = nov,
+  note         = {Preprint, v1. Statistical Artificial Intelligence Lab (SAIL),
+                  Worcester Polytechnic Institute}
+}</code></pre>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <img src="assets/sail-mark.svg" alt="" width="61" height="34">
+    <p><strong>Fourier Analysis of Diffusion Models</strong> · Interactive survey companion</p>
+    <p>Statistical Artificial Intelligence Lab · Worcester Polytechnic Institute · <a href="https://bmoraffa.github.io">bmoraffa.github.io</a></p>
+  </footer>
+
+  <dialog id="lightbox" class="lightbox" aria-label="Enlarged figure">
+    <button class="lightbox-close" aria-label="Close">×</button>
+    <img alt="">
+    <p></p>
+  </dialog>
+
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="vendor/katex/auto-render.min.js"></script>
+  <script defer src="js/main.js"></script>
+  <script defer src="js/explorers.js"></script>
+</body>
+</html>
