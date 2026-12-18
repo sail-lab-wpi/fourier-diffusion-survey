@@ -1,56 +1,79 @@
-# Fourier Analysis of Diffusion Models — survey companion site
+# Fourier Analysis of Diffusion Models: A Survey
 
-Project page for **“Fourier Analysis of Diffusion Models: A Survey”** (Bahman Moraffah,
-Statistical Artificial Intelligence Lab, WPI). It is a static site with no build step:
-plain HTML, CSS and JavaScript, with fonts and KaTeX bundled so nothing loads from a CDN.
+**Bahman Moraffah** · [Statistical Artificial Intelligence Lab (SAIL)](https://bmoraffa.github.io) · Worcester Polytechnic Institute
 
-## Publish on GitHub Pages
+**[Interactive site](https://sail-lab-wpi.github.io/fourier-diffusion-survey/)** · **[Paper (PDF)](assets/Fourier_Analysis_of_Diffusion_Models_Survey.pdf)** · **[Cite](#citation)**
 
-1. Create a repository (for example `Fourier-Diffusion-Survey`) and push the contents of this folder to `main`.
-   ```bash
-   git init && git add . && git commit -m "Survey companion site"
-   git branch -M main
-   git remote add origin https://github.com/<org-or-user>/<repo>.git
-   git push -u origin main
-   ```
-2. On GitHub: **Settings → Pages → Build and deployment → Deploy from a branch**, choose `main` and `/ (root)`.
-3. The site appears at `https://<org-or-user>.github.io/<repo>/` after a minute or two.
+A measure-theoretic survey of what the frequency domain does, and does not, explain about how diffusion models corrupt, estimate, and generate signals. This repository hosts the paper and its interactive companion site.
 
-All paths are relative, so the site works under any repository name. `.nojekyll` tells Pages to serve the files as they are.
+![Spectral visibility in independent Gaussian coordinates](assets/figures/fig3.png)
 
-## Preview locally
+## Overview
+
+Fourier analysis separates structure by scale through a change of coordinates. The statistical interpretation depends on which probability law is being transformed: independent Gaussian corruption does not generally imply independent Fourier coefficients, and a frequency-wise posterior mean does not describe an entire reverse sampling trajectory.
+
+The survey develops this distinction from measure-theoretic foundations:
+
+- **Foundations.** Probability laws on function spaces, spectral measures, and Gaussian covariance operators.
+- **Forward channels.** Standard noising attenuates every mode equally; frequency selectivity comes from the ratio of signal and noise spectra.
+- **Conditional estimation.** Wiener shrinkage, posterior variance, and mutual information in closed form for the stationary Gaussian case.
+- **Reverse sampling.** Why estimating a signal is different from sampling a law, and what the probability flow does per mode.
+- **Infinite dimensions.** Which finite-dimensional arguments survive the limit, and the role of trace-class noise.
+- **Beyond Gaussian.** Cross-frequency coupling through conditional covariance, and the cost of a diagonal Gaussian approximation.
+- **Literature.** Spectral diffusion, multiscale modeling, noise schedules, and function-space generation, organized by the assumptions that support their conclusions.
+
+## What is on the site
+
+| Section | Contents |
+| --- | --- |
+| Survey map | A clickable map of the argument, with the key identity for each part |
+| Spectral ordering | Live version of Figure 3: move forward time and switch the signal and noise spectra |
+| Mean vs. draw | Live version of Figure 8: posterior mean against a posterior draw for one clean signal |
+| Five claims | The distinct statements often grouped under "frequency decoupling" |
+| Literature | A searchable table of methods by the object they change |
+| Figures | The paper's reproducible examples, with the Monte Carlo verification table |
+
+All interactive curves are computed in the browser from the closed-form Gaussian identities in the paper.
+
+## Citation
+
+```bibtex
+@misc{moraffah2026fourier,
+  title        = {Fourier Analysis of Diffusion Models: A Survey},
+  author       = {Moraffah, Bahman},
+  year         = {2026},
+  month        = nov,
+  note         = {Preprint, v1. Statistical Artificial Intelligence Lab (SAIL),
+                  Worcester Polytechnic Institute}
+}
+```
+
+## Run locally
+
+The site is static, with no build step.
 
 ```bash
+git clone https://github.com/sail-lab-wpi/fourier-diffusion-survey.git
+cd fourier-diffusion-survey
 python3 -m http.server 8000
 # open http://localhost:8000
 ```
 
-## What is where
+## Repository layout
 
 | Path | Contents |
 | --- | --- |
-| `index.html` | All page content: hero, news, paper, survey map, claims, literature table, figures, abstract, BibTeX |
-| `css/styles.css` | Design tokens (colours, fonts) at the top, then one block per section |
-| `js/main.js` | Navigation, the three-view pager, survey map, literature filter, lightbox, copy button, hero wave |
-| `js/explorers.js` | The two interactive explorers (closed-form Gaussian model, constant β = 5) |
-| `assets/` | SAIL logo (`sail-lockup.svg`, `sail-mark.svg`), paper PDF, figures cropped from the paper, fonts |
+| `index.html` | All page content |
+| `css/styles.css` | Styles; colours and fonts are set at the top |
+| `js/main.js` | Navigation, pager, survey map, literature filter, lightbox |
+| `js/explorers.js` | The two interactive explorers |
+| `assets/` | Paper PDF, figures, SAIL logo, fonts |
 | `vendor/katex/` | KaTeX for math rendering |
 
-## Common edits
+## Contact
 
-- **News:** add an `<li>` at the top of the list in the `#news` section.
-- **arXiv / code buttons:** uncomment the two links in the `#paper` section and fill in the URLs.
-- **BibTeX:** edit the `<pre id="bib">` block; update it once the paper has an arXiv identifier.
-- **New PDF version:** replace `assets/Fourier_Analysis_of_Diffusion_Models_Survey.pdf` (keep the file name).
-- **Literature table:** copy an `<article class="lit-row">` block. `data-tags` takes one or more of
-  `foundations schedule multiscale corruption function sampling learning inverse`, and the count in
-  `.lit-count` should match the number of rows.
-- **Share preview:** social cards need an absolute image URL. After the site is live, change
-  `og:image` in `<head>` to `https://<org-or-user>.github.io/<repo>/assets/figures/fig3.png`.
-- **Accent colour:** `--accent` in `css/styles.css` is the SAIL crimson `#AC2B37`.
+Bahman Moraffah · [bmoraffah@wpi.edu](mailto:bmoraffah@wpi.edu) · [bmoraffa.github.io](https://bmoraffa.github.io)
 
-## Credits
+## Acknowledgements
 
-- Math rendering by [KaTeX](https://katex.org) (MIT licence, see `vendor/katex/LICENSE`).
-- Typefaces: Castoro and Noto Sans (SIL Open Font Licence).
-- Layout follows the structure of the TRACE Lab “LLM and Causality” survey page.
+Math rendering by [KaTeX](https://katex.org) (MIT). Typefaces: Castoro and Noto Sans (SIL Open Font Licence). Page layout follows the structure of the TRACE Lab "LLM and Causality" survey page.
